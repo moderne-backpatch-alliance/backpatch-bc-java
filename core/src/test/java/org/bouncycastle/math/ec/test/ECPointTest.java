@@ -13,6 +13,7 @@ import java.util.Set;
 import org.bouncycastle.asn1.x9.ECNamedCurveTable;
 import org.bouncycastle.asn1.x9.X9ECParameters;
 import org.bouncycastle.asn1.x9.X9ECPoint;
+import org.bouncycastle.crypto.CryptoServicesRegistrar;
 import org.bouncycastle.crypto.ec.CustomNamedCurves;
 import org.bouncycastle.math.ec.ECAlgorithms;
 import org.bouncycastle.math.ec.ECConstants;
@@ -668,6 +669,38 @@ public class ECPointTest extends TestCase
     private static ECCurve configureCurve(ECCurve curve)
     {
         return curve;
+    }
+
+    public void testNormalizeBlindsInversion()
+    {
+        final int[] draws = new int[1];
+        SecureRandom counting = new SecureRandom()
+        {
+            public void nextBytes(byte[] bytes)
+            {
+                ++draws[0];
+                super.nextBytes(bytes);
+            }
+        };
+
+        X9ECParameters x9 = CustomNamedCurves.getByName("secp256r1");
+        ECPoint p = x9.getG().twice();
+        assertFalse(p.isNormalized());
+
+        ECPoint n;
+        CryptoServicesRegistrar.setSecureRandom(counting);
+        try
+        {
+            n = p.normalize();
+        }
+        finally
+        {
+            CryptoServicesRegistrar.setSecureRandom(null);
+        }
+
+        assertTrue("normalize must draw a blinding factor", draws[0] > 0);
+        assertTrue(n.isNormalized());
+        assertPointsEqual("Blinded normalization inconsistency", x9.getG().add(x9.getG()), n);
     }
 
     private List enumToList(Enumeration en)
