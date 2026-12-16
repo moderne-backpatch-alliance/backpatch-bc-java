@@ -1,6 +1,6 @@
 schema: osera-patch-evidence/0.1.0
 producer: moderne
-release: 1.68.1-backpatch-00002
+release: 1.68.1-backpatch-00003
 baseline: v1.68+backpatch.baseline
 fixes:
   - cve: CVE-2023-33201
@@ -18,12 +18,20 @@ fixes:
     basis: adapted
     artifacts:
       - org.bouncycastle:bcprov-jdk15on
-    note: New in this release; ported onto 1.68; fixed at 1.68.1-backpatch-00002 (backpatch-bc-java@0fac31d50c5d).
+    note: Carried from 1.68.1-backpatch-00002; ported onto 1.68; fixed at 1.68.1-backpatch-00002 (backpatch-bc-java@0fac31d50c5d).
+  - cve: CVE-2024-29857
+    upstream_fix_url: https://github.com/bcgit/bc-java/commit/efc498ca4caa340ac2fe11f2efee06c1a294501f
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2024-29857
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-bc-java/commit/82dbb12380cf
+    basis: adapted
+    artifacts:
+      - org.bouncycastle:bcprov-jdk15on
+    note: New in this release; ported onto 1.68; fixed at 1.68.1-backpatch-00003 (backpatch-bc-java@82dbb12380cf).
 tests:
-  commit: 0fac31d50c5db0b9a388f37f79171af83ca0409c
+  commit: 82dbb12380cf0d49ef2df6597d3d39b9024c7844
   command: "bc-1.68.sh: BC's own ant release build (ant/jdk15+.xml init, ant/bc+-build.xml build-provider build-tls build-pkix build-pg build-mail build-test, source/target 1.5, no debug attributes) on Zulu 8, then add_module.sh's multi-release steps (prov: Java 9, 11 and 15; pkix and tls: Java 9) with javac 9 and jar --release 9/11 on OpenJDK 9.0.4 and Temurin 11.0.13 in a linux/amd64 container without network and Zulu 11 and 15 for prov's jdk1.11 and jdk1.15 sources; the suite runs every AllTests of core, prov, pkix and tls (pqc/crypto/lms aside, as the tag's build-test) through Ant's junit task, as the tag's test target does"
   runtime: openjdk version 1.8.0_382 (Zulu 8.0.382) and Apache Ant 1.10.14 for the classes, pack200 and the tests; OpenJDK 9.0.4 javac and Temurin 11.0.13 jar (linux/amd64 container, no network), Zulu 11.0.20 and Zulu 15.0.2 for the multi-release entries
-  report: bcprov-jdk15on-1.68.1-backpatch-00002-tests.zip
-  report_sha256: 013cfcc071118b83cfc66f4d8db891749b5670a68721d42cf745de0d669e337f
+  report: bcprov-jdk15on-1.68.1-backpatch-00003-tests.zip
+  report_sha256: add3f3c7734cbf4147f8718b56ec396f80143179f48c95390be7477ce3d70cc9
   result: pass
-  note: 1654 tests at the patch commit, 0 of them skipped by the suite, 0 failed, 0 errors. Built with BC's own ant release build at source/target 1.5 on Zulu 8, as Central's 1.68 jars (Originally-Created-By 25.275); the jars pass through JDK 8's pack200 --repack, as Central's are, and get add_module.sh's META-INF/versions/9 entries (bcprov also 11 and 15); the suite is every AllTests of core, prov, pkix and tls, as the tag's ant test target runs them.
+  note: 1656 tests at the patch commit, 0 of them skipped by the suite, 0 failed, 0 errors. Built with BC's own ant release build at source/target 1.5 on Zulu 8, as Central's 1.68 jars (Originally-Created-By 25.275); the jars pass through JDK 8's pack200 --repack, as Central's are, and get add_module.sh's META-INF/versions/9 entries (bcprov also 11 and 15); the suite is every AllTests of core, prov, pkix and tls, as the tag's ant test target runs them.
