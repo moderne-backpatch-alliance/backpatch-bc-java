@@ -1,5 +1,6 @@
 dependencies {
     compile project(':core')
+    testCompile files('../libs/unboundid-ldapsdk-6.0.8.jar')
 }
 
 jar.baseName = "bcprov-$vmrange"
