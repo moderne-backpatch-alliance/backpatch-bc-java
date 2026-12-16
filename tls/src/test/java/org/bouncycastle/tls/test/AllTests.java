@@ -27,6 +27,7 @@ public class AllTests
         suite.addTestSuite(DTLSRawKeysProtocolTest.class);
         suite.addTestSuite(OCSPTest.class);
         suite.addTestSuite(PRFTest.class);
+        suite.addTestSuite(RSAPreMasterSecretDecryptionTest.class);
         suite.addTestSuite(Tls13PSKProtocolTest.class);
         suite.addTestSuite(TlsProtocolNonBlockingTest.class);
         suite.addTestSuite(TlsProtocolTest.class);
