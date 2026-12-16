@@ -1,0 +1,21 @@
+schema: osera-patch-evidence/0.1.0
+producer: moderne
+release: 1.60.1-backpatch-00001
+baseline: v1.60+backpatch.baseline
+fixes:
+  - cve: CVE-2020-15522
+    upstream_fix_url: https://github.com/bcgit/bc-java/commit/87ab5d8470829879219e50213912bab6b1ab8fe8
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2020-15522
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-bc-java/commit/7a9878e2f051
+    basis: adapted
+    artifacts:
+      - org.bouncycastle:bcprov-jdk15on
+    note: New in this release; ported onto 1.60; fixed at 1.60.1-backpatch-00001 (backpatch-bc-java@7a9878e2f051).
+tests:
+  commit: 7a9878e2f0514fbffddb9060d00333db1b71ad32
+  command: "bc-1.60.sh: BC's own ant release build (ant/jdk15+.xml init, ant/bc+-build.xml build-provider build-tls build-pkix build-pg build-mail build-test, source/target 1.5, no debug attributes) on Zulu 8; the suite runs every AllTests of core, prov, pkix and tls through Ant's junit task, as the tag's test target does"
+  runtime: openjdk version 1.8.0_382 (Zulu 8.0.382) and Apache Ant 1.10.14 for the classes, pack200 and the tests
+  report: bcprov-jdk15on-1.60.1-backpatch-00001-tests.zip
+  report_sha256: 2458d40f56db0aad2d593d0e8762e99e6785baeb614671b91a8a47fe7b27058d
+  result: pass
+  note: "972 tests at the patch commit, 0 of them skipped by the suite, 1 failed or errored, each an accepted named exception. Ran, failed and accepted as named exceptions: org.bouncycastle.pkcs.test.PfxPduTest#testEncryptedPrivateKeyInfoDESWithSHA1 (InvalidAlgorithmParameterException: Need a PBEParameter spec with a PBE key, in PBE code the line's fixes do not touch (the test hands the JDK's EncryptedPrivateKeyInfo parameters to BC's cipher; same at the 1.64 line's baseline); red in counter 00001 for the same cause (build/build-backpatch/pkix-results/TEST-org.bouncycastle.pkcs.test.AllTests.xml); evidence: evidence-00001-baseline/README.txt). Built with BC's own ant release build at source/target 1.5 on JDK 8, as Central's jars (Originally-Created-By 25.171); the jars pass through JDK 8's pack200 --repack, as Central's are; the suite is every AllTests of core, prov, pkix and tls, as the tag's ant test target runs them."
