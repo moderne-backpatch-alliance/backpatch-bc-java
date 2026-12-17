@@ -79,7 +79,8 @@ public class RegressionTest
         new CertifiedKeyPairTest(),
         new PrivateKeyInfoTest(),
         new LocaleTest(),
-        new LinkedCertificateTest()
+        new LinkedCertificateTest(),
+        new SetSortCacheTest()
     };
 
     public static void main(String[] args)
