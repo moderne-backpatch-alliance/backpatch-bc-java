@@ -1,6 +1,6 @@
 schema: osera-patch-evidence/0.1.0
 producer: moderne
-release: 1.60.1-backpatch-00003
+release: 1.60.1-backpatch-00004
 baseline: v1.60+backpatch.baseline
 fixes:
   - cve: CVE-2020-15522
@@ -26,12 +26,20 @@ fixes:
     basis: adapted
     artifacts:
       - org.bouncycastle:bcprov-jdk15on
-    note: New in this release; ported onto 1.60; fixed at 1.60.1-backpatch-00003 (backpatch-bc-java@65089c88fb74).
+    note: Carried from 1.60.1-backpatch-00003; ported onto 1.60; fixed at 1.60.1-backpatch-00003 (backpatch-bc-java@65089c88fb74).
+  - cve: CVE-2023-33202
+    upstream_fix_url: https://github.com/bcgit/bc-java/commit/111e27716362889e637705a0ae6f2536220b76f3
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2023-33202
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-bc-java/commit/8b622c5b5b29
+    basis: adapted
+    artifacts:
+      - org.bouncycastle:bcprov-jdk15on
+    note: New in this release; ported onto 1.60; fixed at 1.60.1-backpatch-00004 (backpatch-bc-java@8b622c5b5b29).
 tests:
-  commit: 65089c88fb74549cbab02e8be4fa65c2ddc9d290
+  commit: 8b622c5b5b2961111c315f32b9e5624ec50e7d0f
   command: "bc-1.60.sh: BC's own ant release build (ant/jdk15+.xml init, ant/bc+-build.xml build-provider build-tls build-pkix build-pg build-mail build-test, source/target 1.5, no debug attributes) on Zulu 8; the suite runs every AllTests of core, prov, pkix and tls through Ant's junit task, as the tag's test target does"
   runtime: openjdk version 1.8.0_382 (Zulu 8.0.382) and Apache Ant 1.10.14 for the classes, pack200 and the tests
-  report: bcprov-jdk15on-1.60.1-backpatch-00003-tests.zip
-  report_sha256: 4bbe971b74669ab3e716ddec351c30f3c1ab7e19234395d60a9d47b6b65e04b7
+  report: bcprov-jdk15on-1.60.1-backpatch-00004-tests.zip
+  report_sha256: 1ee7e4215eb42f3e288ec4db70f229f772afc2c98e460a0ad63805d9d1c687e6
   result: pass
   note: "973 tests at the patch commit, 0 of them skipped by the suite, 1 failed or errored, each an accepted named exception. Ran, failed and accepted as named exceptions: org.bouncycastle.pkcs.test.PfxPduTest#testEncryptedPrivateKeyInfoDESWithSHA1 (InvalidAlgorithmParameterException: Need a PBEParameter spec with a PBE key, in PBE code the line's fixes do not touch (the test hands the JDK's EncryptedPrivateKeyInfo parameters to BC's cipher; same at the 1.64 line's baseline); red in counter 00001 for the same cause (build/build-backpatch/pkix-results/TEST-org.bouncycastle.pkcs.test.AllTests.xml); evidence: evidence-00001-baseline/README.txt). Built with BC's own ant release build at source/target 1.5 on JDK 8, as Central's jars (Originally-Created-By 25.171); the jars pass through JDK 8's pack200 --repack, as Central's are; the suite is every AllTests of core, prov, pkix and tls, as the tag's ant test target runs them."
