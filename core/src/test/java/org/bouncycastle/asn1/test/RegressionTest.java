@@ -74,7 +74,8 @@ public class RegressionTest
         new RFC4519Test(),
         new PolicyConstraintsTest(),
         new PollReqContentTest(),
-        new DhSigStaticTest()
+        new DhSigStaticTest(),
+        new SetSortCacheTest()
     };
 
     public static void main(

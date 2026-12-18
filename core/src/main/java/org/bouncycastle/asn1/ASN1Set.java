@@ -100,6 +100,7 @@ public abstract class ASN1Set
 {
     private Vector set = new Vector();
     private boolean isSorted = false;
+    private Vector sortedSet;
 
     /**
      * return an ASN1Set from the given object.
@@ -390,18 +391,28 @@ public abstract class ASN1Set
         }
         else
         {
-            Vector v = new Vector();
-
-            for (int i = 0; i != set.size(); i++)
+            if (sortedSet == null)
             {
-                v.addElement(set.elementAt(i));
+                Vector v = new Vector();
+
+                for (int i = 0; i != set.size(); i++)
+                {
+                    v.addElement(set.elementAt(i));
+                }
+
+                ASN1Set sorter = new DERSet();
+
+                sorter.set = v;
+
+                sorter.sort();
+
+                sortedSet = v;
             }
 
             ASN1Set derSet = new DERSet();
 
-            derSet.set = v;
-
-            derSet.sort();
+            derSet.set = sortedSet;
+            derSet.isSorted = true;
 
             return derSet;
         }
@@ -416,6 +427,7 @@ public abstract class ASN1Set
         ASN1Set derSet = new DLSet();
 
         derSet.set = this.set;
+        derSet.sortedSet = isSorted ? this.set : this.sortedSet;
 
         return derSet;
     }
