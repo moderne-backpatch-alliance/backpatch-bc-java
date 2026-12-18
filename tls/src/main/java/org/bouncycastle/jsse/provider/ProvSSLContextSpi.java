@@ -112,12 +112,6 @@ class ProvSSLContextSpi
         cs.add("TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256");
         cs.add("TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA");
         cs.add("TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA");
-        cs.add("TLS_RSA_WITH_AES_256_GCM_SHA384");
-        cs.add("TLS_RSA_WITH_AES_128_GCM_SHA256");
-        cs.add("TLS_RSA_WITH_AES_256_CBC_SHA256");
-        cs.add("TLS_RSA_WITH_AES_128_CBC_SHA256");
-        cs.add("TLS_RSA_WITH_AES_256_CBC_SHA");
-        cs.add("TLS_RSA_WITH_AES_128_CBC_SHA");
 
         cs.retainAll(supportedCipherSuiteSet);
         cs.trimToSize();
