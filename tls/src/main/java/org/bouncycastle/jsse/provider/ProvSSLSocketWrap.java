@@ -469,7 +469,6 @@ class ProvSSLSocketWrap
     public synchronized void setHost(String host)
     {
         this.peerHost = host;
-        this.peerHostSNI = host;
     }
 
     @Override
@@ -679,6 +678,7 @@ class ProvSSLSocketWrap
         InetAddress peerAddress = getInetAddress();
         if (null == peerAddress)
         {
+            this.peerHostSNI = null;
             return;
         }
 
@@ -686,21 +686,25 @@ class ProvSSLSocketWrap
          * TODO[jsse] If we could somehow access the 'originalHostName' of peerAddress, it would be
          * usable as a default SNI host_name.
          */
-//        String originalHostName = null;
-//        if (null != originalHostName)
+//        String originalHostName = peerAddress.holder().getOriginalHostName();
+//        if (JsseUtils.isNameSpecified(originalHostName))
 //        {
 //            this.peerHost = originalHostName;
 //            this.peerHostSNI = originalHostName;
 //            return;
 //        }
 
-        if (useClientMode && provJdkTlsTrustNameService)
+        if (!useClientMode)
+        {
+            this.peerHost = peerAddress.getHostAddress();
+        }
+        else if (provJdkTlsTrustNameService)
         {
             this.peerHost = peerAddress.getHostName();
         }
         else
         {
-            this.peerHost = peerAddress.getHostAddress();
+            this.peerHost = null;
         }
 
         this.peerHostSNI = null;
