@@ -1,6 +1,6 @@
 schema: osera-patch-evidence/0.1.0
 producer: moderne
-release: 1.72.1-backpatch-00009
+release: 1.72.1-backpatch-00010
 baseline: v1.72+backpatch.baseline
 fixes:
   - cve: CVE-2023-33201
@@ -74,12 +74,20 @@ fixes:
     basis: backport
     artifacts:
       - org.bouncycastle:bcpkix-jdk18on
-    note: New in this release; ported onto 1.72; fixed at 1.72.1-backpatch-00009 (backpatch-bc-java@c990c3b).
+    note: Carried from 1.72.1-backpatch-00009; ported onto 1.72; fixed at 1.72.1-backpatch-00009 (backpatch-bc-java@c990c3b).
+  - cve: CVE-2026-5598
+    upstream_fix_url: https://github.com/bcgit/bc-java/commit/3e9641ee3ce41b3bd8f7c36120e7b72bae5260ec
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2026-5598
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-bc-java/commit/0b621f0
+    basis: backport
+    artifacts:
+      - org.bouncycastle:bcprov-jdk18on
+    note: New in this release; ported onto 1.72; fixed at 1.72.1-backpatch-00010 (backpatch-bc-java@0b621f0).
 tests:
-  commit: c990c3b71be666522e047d8dac3205e694d50b17
+  commit: 0b621f022fa785c9802f028eb960cdc87c7083e1
   command: "the tag's Ant build: ant/jdk18+.xml init, then ant/bc+-build.xml build-provider build-util build-tls build-pkix build-pg build-mail build-test (javac 1.8), then add_module.sh's multi-release steps on JDK 9, 11 and 15; the suite is Ant junit over every module's AllTests (core, prov, util, pkix, tls; pqc/crypto/lms aside) with bcprov-ext on the class path, plus X509LDAPCertStoreTest where it is a JUnit class"
   runtime: openjdk version 1.8.0_382 (Zulu 8.0.382), Apache Ant 1.10.14 with the tag's build files; multi-release classes by OpenJDK 9.0.4, Temurin 11.0.13 and Zulu 15.0.2
-  report: bcpkix-jdk18on-1.72.1-backpatch-00009-tests.zip
-  report_sha256: 0cc64ab5526c8ed68fc4f9e1c0403cab66142e6a0126b06ae482e8b5c1761aaf
+  report: bcprov-jdk18on-1.72.1-backpatch-00010-tests.zip
+  report_sha256: f25d2be05a714322c516d9a2364f58f40d4be1b949944b32b6ef7eb4a800e0e1
   result: pass
-  note: "1865 tests at the patch commit, 0 of them skipped by the suite, 0 failed, 0 errors. Built with the tag's Ant files on Zulu 8.0.382 (Central's 1.72 jars: Ant, JDK 1.8.0_342, pack200-repacked, multi-release 9/11/15); multi-release classes by OpenJDK 9.0.4, Temurin 11.0.13 and Zulu 15.0.2 as add_module.sh does."
+  note: "1867 tests at the patch commit, 0 of them skipped by the suite, 0 failed, 0 errors. Built with the tag's Ant files on Zulu 8.0.382 (Central's 1.72 jars: Ant, JDK 1.8.0_342, pack200-repacked, multi-release 9/11/15); multi-release classes by OpenJDK 9.0.4, Temurin 11.0.13 and Zulu 15.0.2 as add_module.sh does."
