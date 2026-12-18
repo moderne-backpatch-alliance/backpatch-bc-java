@@ -1,6 +1,6 @@
 schema: osera-patch-evidence/0.1.0
 producer: moderne
-release: 1.74.1-backpatch-00009
+release: 1.74.1-backpatch-00010
 baseline: v1.74+backpatch.baseline
 fixes:
   - cve: CVE-2024-29857
@@ -75,12 +75,20 @@ fixes:
     basis: backport
     artifacts:
       - org.bouncycastle:bcpkix-jdk18on
-    note: New in this release; ported onto 1.74; fixed at 1.74.1-backpatch-00009 (backpatch-bc-java@a58c3e5290ab).
+    note: Carried from 1.74.1-backpatch-00009; ported onto 1.74; fixed at 1.74.1-backpatch-00009 (backpatch-bc-java@a58c3e5290ab).
+  - cve: CVE-2026-5598
+    upstream_fix_url: https://github.com/bcgit/bc-java/commit/3e9641ee3ce41b3bd8f7c36120e7b72bae5260ec
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2026-5598
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-bc-java/commit/97adbe2859ba
+    basis: backport
+    artifacts:
+      - org.bouncycastle:bcprov-jdk18on
+    note: New in this release; ported onto 1.74; fixed at 1.74.1-backpatch-00010 (backpatch-bc-java@97adbe2859ba).
 tests:
-  commit: a58c3e5290ab9ebbf93d7394018a423727264102
+  commit: 97adbe2859bafb17f274e70bccdc212ce93eea58
   command: "bc-1.74.sh: BC's own ant release build (ant/jdk18+.xml init, ant/bc+-build.xml build-provider build-util build-tls build-pkix build-pg build-mail build-test on Zulu 8, source/target 1.8), then the multi-release javac steps of the tag's add_module.sh; the suite runs every AllTests of core, prov, util, pkix and tls through Ant's junit task (pqc/crypto/lms aside, as ant/bc+-build.xml line 955 deletes it from the test sources), as the tag's test target does, plus X509LDAPCertStoreTest (a JUnit class in no AllTests), with bc-test-data at r1rv74"
   runtime: openjdk version 1.8.0_382 (Zulu 8.0.382) and Apache Ant 1.10.14 for the build and the tests; OpenJDK 9.0.4, Temurin 11.0.13 (linux/amd64 container, no network) and Zulu 15.0.2 for the multi-release classes
-  report: bcpkix-jdk18on-1.74.1-backpatch-00009-tests.zip
-  report_sha256: d880f014a7b028a70007bf9e78ecc160aeb35f1213d6b2458ce50d259aa43cc5
+  report: bcprov-jdk18on-1.74.1-backpatch-00010-tests.zip
+  report_sha256: 6c3aa59ddec34ba28974510c57d23f669cca9426484dc8a662b224b8444097e4
   result: pass
-  note: 1912 tests at the patch commit, 0 of them skipped by the suite, 0 failed, 0 errors. Built with BC's own ant release build and the tag's add_module.sh multi-release steps; the base jars pass through JDK 8's pack200 --repack, as Central's are; the suite is every AllTests of core, prov, util, pkix and tls (pqc/crypto/lms aside, as BC's build deletes it), as the tag's ant test target runs them.
+  note: 1914 tests at the patch commit, 0 of them skipped by the suite, 0 failed, 0 errors. Built with BC's own ant release build and the tag's add_module.sh multi-release steps; the base jars pass through JDK 8's pack200 --repack, as Central's are; the suite is every AllTests of core, prov, util, pkix and tls (pqc/crypto/lms aside, as BC's build deletes it), as the tag's ant test target runs them.
