@@ -322,22 +322,12 @@ public class PKIXNameConstraintValidator
             return withinDNSubtreeSGP22(dns, subtree);
         }
 
+        // RFC 5280 4.2.1.10 / 7.1: a directoryName constraint is satisfied only when the constraint's
+        // RDNSequence is an initial prefix of the subject's. Match from index 0 only - searching for
+        // the constraint's first RDN at an arbitrary offset let extra RDNs ahead of the permitted
+        // sequence still pass the permittedSubtrees check. The relaxed anywhere-match needed for
+        // GSMA SGP.22 stays behind Properties.X509_SGP22_NAME_CONSTRAINTS.
         int start = 0;
-        RDN subtreeRdnStart = RDN.getInstance(subtree.getObjectAt(0));
-        for (int j = 0; j < dns.size(); j++)
-        {
-            start = j;
-            RDN dnsRdn = RDN.getInstance(dns.getObjectAt(j));
-            if (IETFUtils.rDNAreEqual(subtreeRdnStart, dnsRdn))
-            {
-                break;
-            }
-        }
-
-        if (subtree.size() > dns.size() - start)
-        {
-            return false;
-        }
 
         for (int j = 0; j < subtree.size(); j++)
         {
@@ -1082,15 +1072,17 @@ public class PKIXNameConstraintValidator
 
     private boolean emailIsConstrained(String email, String constraint)
     {
-        String sub = email.substring(email.indexOf('@') + 1);
+        // RFC 1034 root-label trailing dot: strip it from the rfc822Name host and the constraint so a
+        // trailing dot cannot slip a leaf past an excluded/permitted host constraint.
+        String sub = stripTrailingDot(email.substring(email.indexOf('@') + 1));
         // a particular mailbox
         if (constraint.indexOf('@') != -1)
         {
-            if (email.equalsIgnoreCase(constraint))
+            if (stripTrailingDot(email).equalsIgnoreCase(stripTrailingDot(constraint)))
             {
                 return true;
             }
-            if (sub.equalsIgnoreCase(constraint.substring(1)))
+            if (sub.equalsIgnoreCase(stripTrailingDot(constraint.substring(1))))
             {
                 return true;
             }
@@ -1098,7 +1090,7 @@ public class PKIXNameConstraintValidator
         // on particular host
         else if (!(constraint.charAt(0) == '.'))
         {
-            if (sub.equalsIgnoreCase(constraint))
+            if (sub.equalsIgnoreCase(stripTrailingDot(constraint)))
             {
                 return true;
             }
@@ -1109,6 +1101,17 @@ public class PKIXNameConstraintValidator
             return true;
         }
         return false;
+    }
+
+    private static String stripTrailingDot(String s)
+    {
+        // length > 1 so a single bare "." (theoretically the empty-label
+        // root) is preserved rather than reduced to "".
+        if (s != null && s.length() > 1 && s.charAt(s.length() - 1) == '.')
+        {
+            return s.substring(0, s.length() - 1);
+        }
+        return s;
     }
 
     private boolean withinDomain(String testDomain, String domain)
@@ -1855,11 +1858,13 @@ public class PKIXNameConstraintValidator
 
     private boolean isUriConstrained(String uri, String constraint)
     {
-        String host = extractHostFromURL(uri);
+        // Strip an RFC 1034 root-label trailing dot from the host so a URI host with one cannot
+        // slip past a constraint naming the same host without it.
+        String host = stripTrailingDot(extractHostFromURL(uri));
         // a host
         if (!constraint.startsWith("."))
         {
-            if (host.equalsIgnoreCase(constraint))
+            if (host.equalsIgnoreCase(stripTrailingDot(constraint)))
             {
                 return true;
             }
