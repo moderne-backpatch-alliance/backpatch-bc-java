@@ -1,6 +1,6 @@
 schema: osera-patch-evidence/0.1.0
 producer: moderne
-release: 1.74.1-backpatch-00011
+release: 1.74.1-backpatch-00012
 baseline: v1.74+backpatch.baseline
 fixes:
   - cve: CVE-2024-29857
@@ -91,12 +91,20 @@ fixes:
     basis: adapted
     artifacts:
       - org.bouncycastle:bcprov-jdk18on
-    note: "New in this release; ported onto 1.74; fixed at 1.74.1-backpatch-00011 (backpatch-bc-java@980bc48f7c64..eec492382467). Affects you if you validate certificate paths whose CA certificates carry directoryName name constraints, such as GSMA SGP.22 (eSIM) certificate chains. A directoryName name constraint now matches a certificate subject only from the subject's first RDN, and a serialNumber attribute in it only by equality, as RFC 5280 requires; Bouncy Castle 1.74 let the constraint's RDNs start further into the subject and matched a serialNumber by prefix. A chain that relies on that looser match, such as a GSMA SGP.22 eUICC chain whose EUM certificate permits a serialNumber prefix, now fails validation with `Subtree check for certificate subject failed`. To validate such chains, set the system or `java.security` property `org.bouncycastle.x509.sgp22_name_constraints` to `true`, as upstream requires since its fix: directoryName constraints then match each constraint RDN anywhere in the subject and a serialNumber by prefix. That reopens the directoryName part of CVE-2026-8763 for every path the JVM validates while the property is set."
+    note: "Carried from 1.74.1-backpatch-00011; ported onto 1.74; fixed at 1.74.1-backpatch-00011 (backpatch-bc-java@980bc48f7c64..eec492382467). Affects you if you validate certificate paths whose CA certificates carry directoryName name constraints, such as GSMA SGP.22 (eSIM) certificate chains. A directoryName name constraint now matches a certificate subject only from the subject's first RDN, and a serialNumber attribute in it only by equality, as RFC 5280 requires; Bouncy Castle 1.74 let the constraint's RDNs start further into the subject and matched a serialNumber by prefix. A chain that relies on that looser match, such as a GSMA SGP.22 eUICC chain whose EUM certificate permits a serialNumber prefix, now fails validation with `Subtree check for certificate subject failed`. To validate such chains, set the system or `java.security` property `org.bouncycastle.x509.sgp22_name_constraints` to `true`, as upstream requires since its fix: directoryName constraints then match each constraint RDN anywhere in the subject and a serialNumber by prefix. That reopens the directoryName part of CVE-2026-8763 for every path the JVM validates while the property is set."
+  - cve: CVE-2026-13506
+    upstream_fix_url: https://github.com/bcgit/bc-java/commit/ffa28e46d91c0f00cdc3ebebf99667c3b36a41b3
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2026-13506
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-bc-java/compare/8a82d73ca35a~1...c110fc1532a6
+    basis: adapted
+    artifacts:
+      - org.bouncycastle:bcprov-jdk18on
+    note: New in this release; ported onto 1.74; fixed at 1.74.1-backpatch-00012 (backpatch-bc-java@8a82d73ca35a..c110fc1532a6).
 tests:
-  commit: eec4923824670aa273bdfc2479672075c966ddda
+  commit: c110fc1532a6d366720b1ebbf03b76f2ed3049d7
   command: "bc-1.74.sh: BC's own ant release build (ant/jdk18+.xml init, ant/bc+-build.xml build-provider build-util build-tls build-pkix build-pg build-mail build-test on Zulu 8, source/target 1.8), then the multi-release javac steps of the tag's add_module.sh; the suite runs every AllTests of core, prov, util, pkix and tls through Ant's junit task (pqc/crypto/lms aside, as ant/bc+-build.xml line 955 deletes it from the test sources), as the tag's test target does, plus X509LDAPCertStoreTest (a JUnit class in no AllTests), with bc-test-data at r1rv74 plus asn1/nested_seq.der and asn1/nested_seq_indef.ber of bc-test-data d9db06d"
   runtime: openjdk version 1.8.0_382 (Zulu 8.0.382) and Apache Ant 1.10.14 for the build and the tests; OpenJDK 9.0.4, Temurin 11.0.13 (linux/amd64 container, no network) and Zulu 15.0.2 for the multi-release classes
-  report: bcprov-jdk18on-1.74.1-backpatch-00011-tests.zip
-  report_sha256: da5350f876e44cfad177addbfa96e9d460fdde110317949fd80b4ce73b02c6ab
+  report: bcprov-jdk18on-1.74.1-backpatch-00012-tests.zip
+  report_sha256: 051931d25b951c36688e0782484cec49e61059eafc704a0c06038e7b0800a6d2
   result: pass
-  note: 1914 tests at the patch commit, 0 of them skipped by the suite, 0 failed, 0 errors. Built with BC's own ant release build and the tag's add_module.sh multi-release steps; the base jars pass through JDK 8's pack200 --repack, as Central's are; the suite is every AllTests of core, prov, util, pkix and tls (pqc/crypto/lms aside, as BC's build deletes it), as the tag's ant test target runs them.
+  note: 1919 tests at the patch commit, 0 of them skipped by the suite, 0 failed, 0 errors. Built with BC's own ant release build and the tag's add_module.sh multi-release steps; the base jars pass through JDK 8's pack200 --repack, as Central's are; the suite is every AllTests of core, prov, util, pkix and tls (pqc/crypto/lms aside, as BC's build deletes it), as the tag's ant test target runs them.
