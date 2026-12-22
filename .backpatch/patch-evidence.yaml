@@ -1,6 +1,6 @@
 schema: osera-patch-evidence/0.1.0
 producer: moderne
-release: 1.72.1-backpatch-00011
+release: 1.72.1-backpatch-00012
 baseline: v1.72+backpatch.baseline
 fixes:
   - cve: CVE-2023-33201
@@ -90,12 +90,20 @@ fixes:
     basis: adapted
     artifacts:
       - org.bouncycastle:bcprov-jdk18on
-    note: "New in this release; ported onto 1.72; fixed at 1.72.1-backpatch-00011 (backpatch-bc-java@32ac207..46daf50). Affects you if you validate certificate paths whose CA certificates carry directoryName name constraints, such as GSMA SGP.22 (eSIM) certificate chains. A directoryName name constraint now matches a certificate subject only from the subject's first RDN, and a serialNumber attribute in it only by equality, as RFC 5280 requires; Bouncy Castle 1.72 let the constraint's RDNs start further into the subject and matched a serialNumber by prefix. A chain that relies on that looser match, such as a GSMA SGP.22 eUICC chain whose EUM certificate permits a serialNumber prefix, now fails validation with `Subtree check for certificate subject failed`. To validate such chains, set the system or `java.security` property `org.bouncycastle.x509.sgp22_name_constraints` to `true`, as upstream requires since its fix: directoryName constraints then match each constraint RDN anywhere in the subject and a serialNumber by prefix. That reopens the directoryName part of CVE-2026-8763 for every path the JVM validates while the property is set."
+    note: "Carried from 1.72.1-backpatch-00011; ported onto 1.72; fixed at 1.72.1-backpatch-00011 (backpatch-bc-java@32ac207..46daf50). Affects you if you validate certificate paths whose CA certificates carry directoryName name constraints, such as GSMA SGP.22 (eSIM) certificate chains. A directoryName name constraint now matches a certificate subject only from the subject's first RDN, and a serialNumber attribute in it only by equality, as RFC 5280 requires; Bouncy Castle 1.72 let the constraint's RDNs start further into the subject and matched a serialNumber by prefix. A chain that relies on that looser match, such as a GSMA SGP.22 eUICC chain whose EUM certificate permits a serialNumber prefix, now fails validation with `Subtree check for certificate subject failed`. To validate such chains, set the system or `java.security` property `org.bouncycastle.x509.sgp22_name_constraints` to `true`, as upstream requires since its fix: directoryName constraints then match each constraint RDN anywhere in the subject and a serialNumber by prefix. That reopens the directoryName part of CVE-2026-8763 for every path the JVM validates while the property is set."
+  - cve: CVE-2026-13506
+    upstream_fix_url: https://github.com/bcgit/bc-java/commit/ffa28e46d91c0f00cdc3ebebf99667c3b36a41b3
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2026-13506
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-bc-java/compare/278be03~1...d64468f
+    basis: adapted
+    artifacts:
+      - org.bouncycastle:bcprov-jdk18on
+    note: New in this release; ported onto 1.72; fixed at 1.72.1-backpatch-00012 (backpatch-bc-java@278be03..d64468f).
 tests:
-  commit: 46daf502b54bb92101b43ae0d7cf78b1a6a8ed5e
+  commit: d64468f36c0931129acc3cbd0c9b3d4877693ccb
   command: "the tag's Ant build: ant/jdk18+.xml init, then ant/bc+-build.xml build-provider build-util build-tls build-pkix build-pg build-mail build-test (javac 1.8), then add_module.sh's multi-release steps on JDK 9, 11 and 15; the suite is Ant junit over every module's AllTests (core, prov, util, pkix, tls; pqc/crypto/lms aside) with bcprov-ext on the class path, plus X509LDAPCertStoreTest where it is a JUnit class"
   runtime: openjdk version 1.8.0_382 (Zulu 8.0.382), Apache Ant 1.10.14 with the tag's build files; multi-release classes by OpenJDK 9.0.4, Temurin 11.0.13 and Zulu 15.0.2
-  report: bcprov-jdk18on-1.72.1-backpatch-00011-tests.zip
-  report_sha256: 869709d08449145b8da3cc3d8cadb69d80f2dee767ee83ca83c175173801273d
+  report: bcprov-jdk18on-1.72.1-backpatch-00012-tests.zip
+  report_sha256: f22bbd495aeeab7ae82c7d174ee27a009ff3b2a8408178a0f3c70f538b73a2cf
   result: pass
-  note: "1867 tests at the patch commit, 0 of them skipped by the suite, 0 failed, 0 errors. Built with the tag's Ant files on Zulu 8.0.382 (Central's 1.72 jars: Ant, JDK 1.8.0_342, pack200-repacked, multi-release 9/11/15); multi-release classes by OpenJDK 9.0.4, Temurin 11.0.13 and Zulu 15.0.2 as add_module.sh does."
+  note: "1872 tests at the patch commit, 0 of them skipped by the suite, 0 failed, 0 errors. Built with the tag's Ant files on Zulu 8.0.382 (Central's 1.72 jars: Ant, JDK 1.8.0_342, pack200-repacked, multi-release 9/11/15); multi-release classes by OpenJDK 9.0.4, Temurin 11.0.13 and Zulu 15.0.2 as add_module.sh does."
