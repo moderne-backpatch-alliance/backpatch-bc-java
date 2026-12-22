@@ -1,6 +1,6 @@
 schema: osera-patch-evidence/0.1.0
 producer: moderne
-release: 1.47.1-backpatch-00025
+release: 1.47.1-backpatch-00026
 baseline: v1.47+backpatch.baseline
 fixes:
   - cve: CVE-2013-1624
@@ -10,7 +10,7 @@ fixes:
     basis: adapted
     artifacts:
       - org.bouncycastle:bcprov-jdk15on
-    note: Carried from 1.47.1-backpatch-00001; ported onto 1.47; fixed at 1.47.1-backpatch-00001 (backpatch-bc-java@5a6c271..538cb37). Unlike Bouncy Castle's own bcprov jars on Maven Central, this jar does not carry Bouncy Castle's JCE code-signing signature, which a rebuilt jar cannot reproduce. If your application registers the Bouncy Castle provider (with `Security.addProvider` or in `java.security`) and runs on an Oracle JDK, asking it for a `Cipher`, `KeyAgreement`, `KeyGenerator`, `Mac` or `SecretKeyFactory` fails with an exception whose message is `JCE cannot authenticate the provider BC`, and a request that names no provider passes over it. OpenJDK builds accept the unsigned provider. To keep using it, run on an OpenJDK build, or call Bouncy Castle's lightweight API (`org.bouncycastle.crypto`) directly instead of going through the JCE provider.
+    note: Carried from 1.47.1-backpatch-00001; ported onto 1.47; fixed at 1.47.1-backpatch-00001 (backpatch-bc-java@5a6c271..538cb37). Affects you if you use the Bouncy Castle JCE provider on an Oracle JDK. Unlike Bouncy Castle's own bcprov jars on Maven Central, this jar does not carry Bouncy Castle's JCE code-signing signature, which a rebuilt jar cannot reproduce. If the provider is registered (with `Security.addProvider` or in `java.security`) on an Oracle JDK, asking it for a `Cipher`, `KeyAgreement`, `KeyGenerator`, `Mac` or `SecretKeyFactory` fails with an exception whose message is `JCE cannot authenticate the provider BC`, and a call that names no provider silently uses another provider, or fails if none has the algorithm. OpenJDK builds accept the unsigned provider. To keep using it, run on an OpenJDK build, or call Bouncy Castle's lightweight API (`org.bouncycastle.crypto`) directly instead of going through the JCE provider.
   - cve: CVE-2015-7940
     upstream_fix_url: https://github.com/advisories/GHSA-4mv7-cq75-3qjm
     advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2015-7940
@@ -26,7 +26,7 @@ fixes:
     basis: adapted
     artifacts:
       - org.bouncycastle:bcprov-jdk15on
-    note: Carried from 1.47.1-backpatch-00003; ported onto 1.47; fixed at 1.47.1-backpatch-00003 (backpatch-bc-java@eecbbad). bcprov now accepts only exact DER for DSA and ECDSA signatures and refuses non-minimally encoded ASN.1 INTEGER and ENUMERATED values wherever it parses them (CVE-2016-1000338, CVE-2016-1000342). If your app verifies DSA or ECDSA signatures from a signer that emits BER or pads its integers, `Signature.verify` throws `SignatureException("error decoding signature bytes.")`; if it parses certificates, CRLs or time-stamp responses whose integers carry a redundant leading `00` or `FF` octet, parsing fails with `ASN1Exception("corrupted stream detected")` caused by `IllegalArgumentException("malformed integer")`. This release has no setting to relax either check, so the data has to be produced as correct DER by the signer or issuer. Re-encoding a signature to DER yourself before calling `verify` gets it through, but brings back the signature malleability the fix closes.
+    note: Carried from 1.47.1-backpatch-00003; ported onto 1.47; fixed at 1.47.1-backpatch-00003 (backpatch-bc-java@eecbbad). Affects you if you read DSA or ECDSA signatures, certificates or other ASN.1 data from software that may not write exact DER. bcprov now accepts only exact DER for DSA and ECDSA signatures, and refuses ASN.1 INTEGER and ENUMERATED values with redundant leading bytes (CVE-2016-1000338, CVE-2016-1000342). For a signature from a signer that emits BER or pads its integers, `Signature.verify` throws `SignatureException` with the message `error decoding signature bytes.`. For certificates or other ASN.1 data with padded integers, `ASN1InputStream` throws `ASN1Exception`, and the provider's `CertificateFactory` a `CertificateException`. There is no setting to relax the checks, so the signer or issuer has to produce correct DER. Re-encoding a signature as DER before you call `verify` makes it pass, but brings back the weakness the fix closes.
   - cve: CVE-2016-1000342
     upstream_fix_url: https://github.com/sake/bouncycastle-java/commit/843c2e60f67d71faf81d236f448ebbe56c62c647
     advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2016-1000342
@@ -34,7 +34,7 @@ fixes:
     basis: adapted
     artifacts:
       - org.bouncycastle:bcprov-jdk15on
-    note: Carried from 1.47.1-backpatch-00003; ported onto 1.47; fixed at 1.47.1-backpatch-00003 (backpatch-bc-java@eecbbad). bcprov now accepts only exact DER for DSA and ECDSA signatures and refuses non-minimally encoded ASN.1 INTEGER and ENUMERATED values wherever it parses them (CVE-2016-1000338, CVE-2016-1000342). If your app verifies DSA or ECDSA signatures from a signer that emits BER or pads its integers, `Signature.verify` throws `SignatureException("error decoding signature bytes.")`; if it parses certificates, CRLs or time-stamp responses whose integers carry a redundant leading `00` or `FF` octet, parsing fails with `ASN1Exception("corrupted stream detected")` caused by `IllegalArgumentException("malformed integer")`. This release has no setting to relax either check, so the data has to be produced as correct DER by the signer or issuer. Re-encoding a signature to DER yourself before calling `verify` gets it through, but brings back the signature malleability the fix closes.
+    note: Carried from 1.47.1-backpatch-00003; ported onto 1.47; fixed at 1.47.1-backpatch-00003 (backpatch-bc-java@eecbbad). Affects you if you read DSA or ECDSA signatures, certificates or other ASN.1 data from software that may not write exact DER. bcprov now accepts only exact DER for DSA and ECDSA signatures, and refuses ASN.1 INTEGER and ENUMERATED values with redundant leading bytes (CVE-2016-1000338, CVE-2016-1000342). For a signature from a signer that emits BER or pads its integers, `Signature.verify` throws `SignatureException` with the message `error decoding signature bytes.`. For certificates or other ASN.1 data with padded integers, `ASN1InputStream` throws `ASN1Exception`, and the provider's `CertificateFactory` a `CertificateException`. There is no setting to relax the checks, so the signer or issuer has to produce correct DER. Re-encoding a signature as DER before you call `verify` makes it pass, but brings back the weakness the fix closes.
   - cve: CVE-2016-1000339
     upstream_fix_url: https://github.com/advisories/GHSA-c8xf-m4ff-jcxj
     advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2016-1000339
@@ -130,7 +130,7 @@ fixes:
     basis: adapted
     artifacts:
       - org.bouncycastle:bcprov-jdk15on
-    note: Carried from 1.47.1-backpatch-00015; ported onto 1.47; fixed at 1.47.1-backpatch-00015 (backpatch-bc-java@668a896).
+    note: Carried from 1.47.1-backpatch-00015; ported onto 1.47; fixed at 1.47.1-backpatch-00015 (backpatch-bc-java@668a896). Affects you if you use the `ECIES` or `IES` cipher of the Bouncy Castle provider, or `IESEngine` without a block cipher. The key that protects a message against changes is now derived in another way (CVE-2026-12816), so messages encrypted before the upgrade no longer decrypt, and an unpatched version cannot decrypt new ones. The cipher fails with a `BadPaddingException`, and `IESEngine` with an `InvalidCipherTextException`, whose message is `Mac codes failed to equal.`. Decrypt stored data with the version that wrote it and encrypt it again with this release, and upgrade both ends of an exchange together.
   - cve: CVE-2026-13586
     upstream_fix_url: https://github.com/advisories/GHSA-pxw2-f34f-xjvr
     advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2026-13586
@@ -138,7 +138,7 @@ fixes:
     basis: adapted
     artifacts:
       - org.bouncycastle:bcprov-jdk15on
-    note: Carried from 1.47.1-backpatch-00016; ported onto 1.47; fixed at 1.47.1-backpatch-00016 (backpatch-bc-java@8d9c2b9..18ac1a9).
+    note: Carried from 1.47.1-backpatch-00016; a superseded fix, ported onto 1.47 at 1.47.1-backpatch-00016 (backpatch-bc-java@8d9c2b9..18ac1a9).
   - cve: CVE-2026-14682
     upstream_fix_url: https://github.com/advisories/GHSA-4hc3-69f9-4wfx
     advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2026-14682
@@ -146,7 +146,7 @@ fixes:
     basis: adapted
     artifacts:
       - org.bouncycastle:bcprov-jdk15on
-    note: Carried from 1.47.1-backpatch-00017; ported onto 1.47; fixed at 1.47.1-backpatch-00017 (backpatch-bc-java@033b886).
+    note: Carried from 1.47.1-backpatch-00017; a superseded fix, ported onto 1.47 at 1.47.1-backpatch-00017 (backpatch-bc-java@033b886).
   - cve: CVE-2026-59642
     upstream_fix_url: https://github.com/bcgit/bc-java/commit/2117f316a5a47308f3e569695a6592b16aac0dd7
     advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2026-59642
@@ -154,7 +154,7 @@ fixes:
     basis: adapted
     artifacts:
       - org.bouncycastle:bcprov-jdk15on
-    note: Carried from 1.47.1-backpatch-00018; ported onto 1.47; fixed at 1.47.1-backpatch-00018 (backpatch-bc-java@924cf45).
+    note: Carried from 1.47.1-backpatch-00018; a superseded fix, ported onto 1.47 at 1.47.1-backpatch-00018 (backpatch-bc-java@924cf45).
   - cve: CVE-2026-59649
     upstream_fix_url: https://github.com/advisories/GHSA-r7h8-35pv-fwgx
     advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2026-59649
@@ -162,7 +162,7 @@ fixes:
     basis: adapted
     artifacts:
       - org.bouncycastle:bcprov-jdk15on
-    note: Carried from 1.47.1-backpatch-00019; ported onto 1.47; fixed at 1.47.1-backpatch-00019 (backpatch-bc-java@42cc14f).
+    note: Carried from 1.47.1-backpatch-00019; a superseded fix, ported onto 1.47 at 1.47.1-backpatch-00019 (backpatch-bc-java@42cc14f).
   - cve: CVE-2026-59650
     upstream_fix_url: https://github.com/bcgit/bc-java/commit/daeaae9d7075d04f40812e68671ebf4c777b5148
     advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2026-59650
@@ -178,7 +178,7 @@ fixes:
     basis: adapted
     artifacts:
       - org.bouncycastle:bcprov-jdk15on
-    note: Carried from 1.47.1-backpatch-00021; ported onto 1.47; fixed at 1.47.1-backpatch-00021 (backpatch-bc-java@43b4818).
+    note: "Carried from 1.47.1-backpatch-00021; ported onto 1.47; fixed at 1.47.1-backpatch-00021 (backpatch-bc-java@43b4818). Affects you if you load a `BKS` key store written by Bouncy Castle 1.46 or older. Such a store is protected so weakly that anyone who can write to the file can change its contents unnoticed, so this release refuses it (CVE-2026-59651). `KeyStore.load` throws an `IOException` whose message starts with `BKS version 1 keystore not supported`, with the right password too. Before you upgrade, load the store with the version you use now and save it again: as `BKS` with 1.47 or newer, or as `UBER` with 1.46, which writes `BKS` only in the refused format. Make sure first that nobody has changed the store."
   - cve: CVE-2026-71888
     upstream_fix_url: https://github.com/bcgit/bc-java/commit/dcb683b32b440f1beb1d2276a34930164281fb95
     advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2026-71888
@@ -186,7 +186,7 @@ fixes:
     basis: adapted
     artifacts:
       - org.bouncycastle:bcprov-jdk15on
-    note: Carried from 1.47.1-backpatch-00022; ported onto 1.47; fixed at 1.47.1-backpatch-00022 (backpatch-bc-java@31f69d2).
+    note: Carried from 1.47.1-backpatch-00022; a superseded fix, ported onto 1.47 at 1.47.1-backpatch-00022 (backpatch-bc-java@31f69d2).
   - cve: CVE-2026-71889
     upstream_fix_url: https://github.com/bcgit/bc-java/commit/06dcff2f51037095de126986285c998e3455ab85
     advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2026-71889
@@ -203,7 +203,7 @@ fixes:
     artifacts:
       - org.bouncycastle:bcprov-jdk15on
       - org.bouncycastle:bcpkix-jdk15on
-    note: "Carried from 1.47.1-backpatch-00024; ported onto 1.47; fixed at 1.47.1-backpatch-00024 (backpatch-bc-java@6abcd48..fcf073e). Keystores written by this release use upstream's 600000 PKCS12 iterations: slower writes, still readable by older versions."
+    note: Carried from 1.47.1-backpatch-00024; ported onto 1.47; fixed at 1.47.1-backpatch-00024 (backpatch-bc-java@6abcd48..fcf073e).
   - cve: CVE-2026-59642
     upstream_fix_url: https://github.com/bcgit/bc-java/commit/2117f316a5a47308f3e569695a6592b16aac0dd7
     advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2026-59642
@@ -236,12 +236,20 @@ fixes:
     basis: adapted
     artifacts:
       - org.bouncycastle:bcprov-jdk15on
-    note: New in this release; ported onto 1.47; fixed at 1.47.1-backpatch-00025 (backpatch-bc-java@1ca29c9).
+    note: Carried from 1.47.1-backpatch-00025; ported onto 1.47; fixed at 1.47.1-backpatch-00025 (backpatch-bc-java@1ca29c9).
+  - cve: CVE-2026-14682
+    upstream_fix_url: https://github.com/bcgit/bc-java/commit/37094e504ef50cf9ce4e0fb9e5105d495ff5c2d2
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2026-14682
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-bc-java/commit/3ddd60b
+    basis: adapted
+    artifacts:
+      - org.bouncycastle:bcprov-jdk15on
+    note: New in this release; ported onto 1.47; fixed at 1.47.1-backpatch-00026 (backpatch-bc-java@3ddd60b).
 tests:
-  commit: 1ca29c958d42cc5eabd48aef0e97f90c1f154577
+  commit: 3ddd60b7775ec83b91cde077795f3e3e5dfe76d5
   command: "bc-perentry.sh: the tag's bc+-build.xml builds through a driver that only sets javac; then BcSuiteRunner runs the suites the tag's test target selects (every AllTests, nist/Nist*Test, rsa3/RSA3CertTest), with each RegressionTest entry of asn1, crypto, jce.provider and openpgp as its own test org.bouncycastle.jce.provider.test.CertTest#perform,org.bouncycastle.jce.provider.test.CertPathValidatorTest#perform,org.bouncycastle.jce.provider.test.CertPathBuilderTest#perform,org.bouncycastle.jce.provider.test.nist.NistCertPathTest#testInvalidNegativeSerialNumberTest15,org.bouncycastle.i18n.test.LocalizedMessageTest#testGetEntry,org.bouncycastle.crypto.tls.test.BasicTlsTest#testConnection"
   runtime: openjdk version 1.8.0_382 (Zulu) for the tests, Apache Ant 1.10 with the tag's build files; main classes compiled by Zulu 6u42's javac; javax.mail 1.6.2 and activation 1.1 on the test classpath
-  report: bcprov-jdk15on-1.47.1-backpatch-00025-tests.zip
-  report_sha256: ac80e48adb4bbb6b20f2905edd5120cd8a126b9d3898825915e1ad939a94dfc7
+  report: bcprov-jdk15on-1.47.1-backpatch-00026-tests.zip
+  report_sha256: 55c46728591e9f6a288270ba10da0974cddf6320b6501c5da15420cc8dd4c9df
   result: pass
-  note: "913 tests at the patch commit, 0 of them skipped by the suite, 0 failed, 0 errors. Left out of the run as accepted exceptions: org.bouncycastle.jce.provider.test.CertTest#perform (BC 1.47's certificate hashCode differs from the JDK's on Java 7 and later); org.bouncycastle.jce.provider.test.CertPathValidatorTest#perform (depends on the machine's time zone; passes with Australia/Melbourne); org.bouncycastle.jce.provider.test.CertPathBuilderTest#perform (depends on the machine's time zone; passes with Australia/Melbourne); org.bouncycastle.jce.provider.test.nist.NistCertPathTest#testInvalidNegativeSerialNumberTest15 (depends on the machine's time zone; passes with Australia/Melbourne); org.bouncycastle.i18n.test.LocalizedMessageTest#testGetEntry (JDK 7 and later locale data); org.bouncycastle.crypto.tls.test.BasicTlsTest#testConnection (the JDK's TLS policy (jdk.tls.disabledAlgorithms); passes with it emptied). Main classes compiled with Zulu 6u42's javac at the build's source and target; test classes compiled and run on Zulu 8. The suite runs every RegressionTest entry of asn1, crypto, jce.provider and openpgp as its own test instead of the tag's four AllTests methods that stop at their first failing entry, the runner the weekend's port also used; the accepted exceptions are single entries or methods."
+  note: "915 tests at the patch commit, 0 of them skipped by the suite, 0 failed, 0 errors. Left out of the run as accepted exceptions: org.bouncycastle.jce.provider.test.CertTest#perform (BC 1.47's certificate hashCode differs from the JDK's on Java 7 and later); org.bouncycastle.jce.provider.test.CertPathValidatorTest#perform (depends on the machine's time zone; passes with Australia/Melbourne); org.bouncycastle.jce.provider.test.CertPathBuilderTest#perform (depends on the machine's time zone; passes with Australia/Melbourne); org.bouncycastle.jce.provider.test.nist.NistCertPathTest#testInvalidNegativeSerialNumberTest15 (depends on the machine's time zone; passes with Australia/Melbourne); org.bouncycastle.i18n.test.LocalizedMessageTest#testGetEntry (JDK 7 and later locale data); org.bouncycastle.crypto.tls.test.BasicTlsTest#testConnection (the JDK's TLS policy (jdk.tls.disabledAlgorithms); passes with it emptied). 2 of 2 of CVE-2026-14682's tests fail without the fix and pass with it (BMPStringAllocationTest#perform, BitStringAllocationTest#perform). Main classes compiled with Zulu 6u42's javac at the build's source and target; test classes compiled and run on Zulu 8. The suite runs every RegressionTest entry of asn1, crypto, jce.provider and openpgp as its own test instead of the tag's four AllTests methods that stop at their first failing entry, the runner the weekend's port also used; the accepted exceptions are single entries or methods."
