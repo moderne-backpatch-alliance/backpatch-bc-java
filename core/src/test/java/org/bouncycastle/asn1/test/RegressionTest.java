@@ -56,6 +56,7 @@ public class RegressionTest
         new DERPrivateTest(),
         new RDNEscapeTest(),
         new SetSortCacheTest(),
+        new ExternalNestingTest(),
         new DefiniteLengthAllocationTest(),
         new BMPStringAllocationTest(),
         new BitStringAllocationTest(),

@@ -1,8 +1,5 @@
 package org.bouncycastle.asn1;
 
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
-
 /**
  * Class representing the Definite-Length-type External
  */
@@ -58,33 +55,24 @@ public class DLExternal
         return this;
     }
 
-    int encodedLength()
-        throws IOException
+    DLSequence buildSequence()
     {
-        return this.getEncoded().length;
-    }
-
-    /* (non-Javadoc)
-     * @see org.bouncycastle.asn1.ASN1Primitive#encode(org.bouncycastle.asn1.DEROutputStream)
-     */
-    void encode(ASN1OutputStream out, boolean withTag) throws IOException
-    {
-        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        ASN1EncodableVector v = new ASN1EncodableVector(4);
         if (directReference != null)
         {
-            baos.write(directReference.getEncoded(ASN1Encoding.DL));
+            v.add(directReference);
         }
         if (indirectReference != null)
         {
-            baos.write(indirectReference.getEncoded(ASN1Encoding.DL));
+            v.add(indirectReference);
         }
         if (dataValueDescriptor != null)
         {
-            baos.write(dataValueDescriptor.getEncoded(ASN1Encoding.DL));
+            v.add(dataValueDescriptor.toDLObject());
         }
-        ASN1TaggedObject obj = new DLTaggedObject(true, encoding, externalContent);
-        baos.write(obj.getEncoded(ASN1Encoding.DL));
-        
-        out.writeEncoded(withTag, BERTags.CONSTRUCTED, BERTags.EXTERNAL, baos.toByteArray());
+
+        v.add(new DLTaggedObject(true, encoding, externalContent));
+
+        return new DLSequence(v);
     }
 }

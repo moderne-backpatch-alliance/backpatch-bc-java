@@ -142,10 +142,21 @@ public abstract class ASN1External
         return true;
     }
 
+    abstract ASN1Sequence buildSequence();
+
     int encodedLength()
         throws IOException
     {
-        return this.getEncoded().length;
+        return buildSequence().encodedLength();
+    }
+
+    void encode(ASN1OutputStream out, boolean withTag) throws IOException
+    {
+        if (withTag)
+        {
+            out.write(BERTags.CONSTRUCTED | BERTags.EXTERNAL);
+        }
+        buildSequence().encode(out, false);
     }
 
     /* (non-Javadoc)
