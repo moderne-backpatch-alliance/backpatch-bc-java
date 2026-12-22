@@ -1,6 +1,6 @@
 schema: osera-patch-evidence/0.1.0
 producer: moderne
-release: 1.69.1-backpatch-00038
+release: 1.69.1-backpatch-00039
 baseline: v1.69+backpatch.baseline
 fixes:
   - cve: CVE-2024-29857
@@ -10,7 +10,7 @@ fixes:
     basis: adapted
     artifacts:
       - org.bouncycastle:bcprov-jdk15on
-    note: Carried from 1.69.1-backpatch-00001; ported onto 1.69; fixed at 1.69.1-backpatch-00001 (backpatch-bc-java@123233f).
+    note: Carried from 1.69.1-backpatch-00001; ported onto 1.69; fixed at 1.69.1-backpatch-00001 (backpatch-bc-java@123233f). Affects you if you use the Bouncy Castle JCE provider on an Oracle JDK. Unlike Bouncy Castle's own bcprov jars on Maven Central, this jar does not carry Bouncy Castle's JCE code-signing signature, which a rebuilt jar cannot reproduce. If the provider is registered (with `Security.addProvider` or in `java.security`) on an Oracle JDK, asking it for a `Cipher`, `KeyAgreement`, `KeyGenerator`, `Mac` or `SecretKeyFactory` fails with an exception whose message is `JCE cannot authenticate the provider BC`, and a call that names no provider silently uses another provider, or fails if none has the algorithm. OpenJDK builds accept the unsigned provider. To keep using it, run on an OpenJDK build, or call Bouncy Castle's lightweight API (`org.bouncycastle.crypto`) directly instead of going through the JCE provider.
   - cve: CVE-2026-5588
     upstream_fix_url: https://github.com/bcgit/bc-java/commit/ebf4ecadaed88481d58e17853df1ba9bedb46a8c
     advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2026-5588
@@ -34,7 +34,7 @@ fixes:
     basis: backport
     artifacts:
       - org.bouncycastle:bcprov-jdk15on
-    note: Carried from 1.69.1-backpatch-00004; ported onto 1.69; fixed at 1.69.1-backpatch-00004 (backpatch-bc-java@907ec5f).
+    note: Carried from 1.69.1-backpatch-00004; ported onto 1.69; fixed at 1.69.1-backpatch-00004 (backpatch-bc-java@907ec5f). Affects you if you encrypt or decrypt messages over 4096 bytes with `GOST3412-2015/CTR`. GOST R 34.12-2015 encryption in CTR mode now advances the whole counter (CVE-2025-14813), so its output differs after the first 256 blocks (4096 bytes) of a message. For longer messages, data encrypted before the upgrade, or by a peer without the fix, decrypts to wrong bytes from there on, with no exception. Decrypt stored data with the version that wrote it and encrypt it again with this release under a new IV, and upgrade both ends of an exchange together.
   - cve: CVE-2026-58062
     upstream_fix_url: https://github.com/bcgit/bc-java/commit/add5f822660f3b2c29fd824e2f4095469c42a1c7
     advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2026-58062
@@ -139,7 +139,7 @@ fixes:
     basis: adapted
     artifacts:
       - org.bouncycastle:bcprov-jdk15on
-    note: Carried from 1.69.1-backpatch-00017; ported onto 1.69; fixed at 1.69.1-backpatch-00017 (backpatch-bc-java@f4b7618).
+    note: Carried from 1.69.1-backpatch-00017; a superseded fix, ported onto 1.69 at 1.69.1-backpatch-00017 (backpatch-bc-java@f4b7618).
   - cve: CVE-2026-8763
     upstream_fix_url: https://github.com/bcgit/bc-java/commit/b2769e8e7e2ac890de2ee6539cb2ec0450f34d79
     advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2026-8763
@@ -155,7 +155,7 @@ fixes:
     basis: adapted
     artifacts:
       - org.bouncycastle:bcprov-jdk15on
-    note: Carried from 1.69.1-backpatch-00019; ported onto 1.69; fixed at 1.69.1-backpatch-00019 (backpatch-bc-java@b0d6fba).
+    note: Carried from 1.69.1-backpatch-00019; a superseded fix, ported onto 1.69 at 1.69.1-backpatch-00019 (backpatch-bc-java@b0d6fba).
   - cve: CVE-2026-59647
     upstream_fix_url: https://github.com/bcgit/bc-java/commit/c99d6427d6818d04165b07b45dfda96f2b384c53
     advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2026-59647
@@ -262,7 +262,7 @@ fixes:
     basis: backport
     artifacts:
       - org.bouncycastle:bcprov-jdk15on
-    note: Carried from 1.69.1-backpatch-00032; ported onto 1.69; fixed at 1.69.1-backpatch-00032 (backpatch-bc-java@17a3798).
+    note: "Carried from 1.69.1-backpatch-00032; ported onto 1.69; fixed at 1.69.1-backpatch-00032 (backpatch-bc-java@17a3798). Affects you if you load a `BKS` key store written by Bouncy Castle 1.46 or older. Such a store is protected so weakly that anyone who can write to the file can change its contents unnoticed, so this release refuses it (CVE-2026-59651). `KeyStore.load` throws an `IOException` whose message starts with `BKS version 1 keystore not supported`, with the right password too. Before you upgrade, load the store with the version you use now and save it again: as `BKS` with 1.47 or newer, or as `UBER` with 1.46, which writes `BKS` only in the refused format. Make sure first that nobody has changed the store."
   - cve: CVE-2026-59638
     upstream_fix_url: https://github.com/bcgit/bc-java/commit/f675c3d23f5c3a1df9915f6e12fcf369731ce75c
     advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2026-59638
@@ -302,12 +302,20 @@ fixes:
     basis: adapted
     artifacts:
       - org.bouncycastle:bcprov-jdk15on
-    note: "New in this release; adapted onto 1.69; fixed at 1.69.1-backpatch-00038 (backpatch-bc-java@bdf598d). X500Name escapes RDN values with upstream's linear code (CVE-2026-58059). X509Name.toString, and so the getName() of Bouncy Castle's X509Principal, escapes them with the baseline's code, as upstream does: a value of hundreds of thousands of escaped characters such as commas renders in seconds rather than milliseconds."
+    note: Carried from 1.69.1-backpatch-00038; ported onto 1.69; fixed at 1.69.1-backpatch-00038 (backpatch-bc-java@bdf598d).
+  - cve: CVE-2023-33202
+    upstream_fix_url: https://github.com/bcgit/bc-java/commit/2e29d652d4773a46ef269a0ee61b0c4d800666e7
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2023-33202
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-bc-java/commit/033566fe6e95
+    basis: adapted
+    artifacts:
+      - org.bouncycastle:bcprov-jdk15on
+    note: New in this release; ported onto 1.69; fixed at 1.69.1-backpatch-00039 (backpatch-bc-java@033566fe6e95).
 tests:
-  commit: bdf598d6510f56ccc6a03d75abc27f4b53261166
-  command: BC's Ant release build (ant/bc+-build.xml, JDK 8, -source/-target 1.5, multi-release classes by OpenJDK 9.0.4 and Temurin 11.0.13 in a linux/amd64 container, and Zulu 15.0.2), then ant junit over AllTests of core, prov, util and pkix (bc-1.70-suite.xml) on JDK 8, through <alliance>/work/wave2/items/scripts/bc-1.70-ant.sh package and suite; X509LDAPCertStoreTest through the same script's test mode on JDK 8 and 11
-  runtime: Azul Zulu (Java 1.8.0_382, and 11.0.20 for the JDK 11 run of X509LDAPCertStoreTest) running the tests, macOS aarch64
-  report: bcprov-jdk15on-1.69.1-backpatch-00038-tests.zip
-  report_sha256: 6e5cd788b938a078f47cc01662c357cb05571f13d799069660d4985fe6582c14
+  commit: 033566fe6e95015e3d6127ebc60f764a6cfd6042
+  command: "bc-1.69.sh: BC's own ant release build (ant/jdk15+.xml init, ant/bc+-build.xml build-provider build-util build-tls build-pkix build-pg build-mail build-test, source/target 1.5, no debug attributes) on Zulu 8, then add_module.sh's multi-release steps (prov: Java 9, 11 and 15; util, pkix and tls: Java 9) with javac 9 and jar --release 9/11 on OpenJDK 9.0.4 and Temurin 11.0.13 in a linux/amd64 container without network and Zulu 11 and 15 for prov's jdk1.11 and jdk1.15 sources; the suite runs every AllTests of core, prov, util, pkix and tls (pqc/crypto/lms aside, as the tag's build-test) through Ant's junit task, as the tag's test target does"
+  runtime: openjdk version 1.8.0_382 (Zulu 8.0.382) and Apache Ant 1.10.14 for the classes, pack200 and the tests; OpenJDK 9.0.4 javac and Temurin 11.0.13 jar (linux/amd64 container, no network), Zulu 11.0.20 and Zulu 15.0.2 for the multi-release entries
+  report: bcprov-jdk15on-1.69.1-backpatch-00039-tests.zip
+  report_sha256: 78c2b2e6aedd8ef56e4d1884aa3c940bb55468aa9518eaf45b0fdfd2e47ffaa7
   result: pass
-  note: the full suite at the tested commit, 1136 tests run, 0 failed, 0 skipped; 1132 in the suite and 4 in X509LDAPCertStoreTest, run separately at the same commit on JDK 8 and 11 and in the same archive; the regression tests for CVE-2026-58059 are RDNEscapeTest, RegressionTest, X500NameTest
+  note: 1768 tests at the patch commit, 0 of them skipped by the suite, 0 failed, 0 errors. Built with BC's own ant release build at source/target 1.5 on Zulu 8; the jars pass through JDK 8's pack200 --repack, as Central's are, and get add_module.sh's META-INF/versions/9 entries (bcprov also 11 and 15); the suite is every AllTests of core, prov, util, pkix and tls, as the tag's ant test target runs them.
