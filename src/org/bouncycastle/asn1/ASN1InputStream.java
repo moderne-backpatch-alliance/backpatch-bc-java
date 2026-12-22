@@ -391,30 +391,6 @@ public class ASN1InputStream
         }
     }
 
-    private static char[] getBMPCharBuffer(DefiniteLengthInputStream defIn)
-        throws IOException
-    {
-        int len = defIn.getRemaining() / 2;
-        char[] buf = new char[len];
-        int totalRead = 0;
-        while (totalRead < len)
-        {
-            int ch1 = defIn.read();
-            if (ch1 < 0)
-            {
-                break;
-            }
-            int ch2 = defIn.read();
-            if (ch2 < 0)
-            {
-                break;
-            }
-            buf[totalRead++] = (char)((ch1 << 8) | (ch2 & 0xff));
-        }
-
-        return buf;
-    }
-
     static ASN1Primitive createPrimitiveDERObject(
         int     tagNo,
         DefiniteLengthInputStream defIn,
@@ -426,7 +402,9 @@ public class ASN1InputStream
             case BIT_STRING:
                 return DERBitString.fromInputStream(defIn.getRemaining(), defIn);
             case BMP_STRING:
-                return new DERBMPString(getBMPCharBuffer(defIn));
+                // toByteArray grows its buffer as the bytes arrive; sizing a char[] from getRemaining() up
+                // front let a short header claim a heap-sized allocation before any content was read.
+                return new DERBMPString(defIn.toByteArray());
             case BOOLEAN:
                 return ASN1Boolean.fromOctetString(getBuffer(defIn, tmpBuffers));
             case ENUMERATED:

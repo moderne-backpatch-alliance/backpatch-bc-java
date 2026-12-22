@@ -73,7 +73,9 @@ public class RegressionTest
         new SetSortCacheTest(),
         new ExternalNestingTest(),
         new OIDLengthLimitTest(),
-        new DefiniteLengthAllocationTest()
+        new DefiniteLengthAllocationTest(),
+        new BMPStringAllocationTest(),
+        new BitStringAllocationTest()
     };
 
     public static void main(

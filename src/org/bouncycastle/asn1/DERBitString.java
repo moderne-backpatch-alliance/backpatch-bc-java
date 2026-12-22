@@ -1,7 +1,6 @@
 package org.bouncycastle.asn1;
 
 import java.io.ByteArrayOutputStream;
-import java.io.EOFException;
 import java.io.IOException;
 import java.io.InputStream;
 
@@ -297,15 +296,9 @@ public class DERBitString
         }
 
         int padBits = stream.read();
-        byte[] data = new byte[length - 1];
-
-        if (data.length != 0)
-        {
-            if (Streams.readFully(stream, data) != data.length)
-            {
-                throw new EOFException("EOF encountered in middle of BIT STRING");
-            }
-        }
+        // readLenBytesFully grows its buffer as the bytes arrive; new byte[length - 1] let a short
+        // header claim a heap-sized allocation before any content was read.
+        byte[] data = Streams.readLenBytesFully(stream, length - 1);
 
         return new DERBitString(data, padBits);
     }
