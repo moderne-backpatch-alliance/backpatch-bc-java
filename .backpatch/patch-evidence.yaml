@@ -1,0 +1,21 @@
+schema: osera-patch-evidence/0.1.0
+producer: moderne
+release: 1.80.2.1-backpatch-00001
+baseline: v1.80.2+backpatch.baseline
+fixes:
+  - cve: CVE-2026-8763
+    upstream_fix_url: https://github.com/bcgit/bc-java/commit/2c28b253a44681fbbc562561eab6ad383d2ae558
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2026-8763
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-bc-java/compare/d879cb0dd33c~1...41bcfe6cbfec
+    basis: backport
+    artifacts:
+      - org.bouncycastle:bcprov-jdk18on
+    note: "New in this release; ported onto 1.80.2; fixed at 1.80.2.1-backpatch-00001 (backpatch-bc-java@d879cb0dd33c..41bcfe6cbfec). Affects you if you use the Bouncy Castle JCE provider on an Oracle JDK, or validate certificate paths whose CA certificates carry directoryName name constraints, such as GSMA SGP.22 (eSIM) certificate chains. Unlike Bouncy Castle's own bcprov jars on Maven Central, this jar does not carry Bouncy Castle's JCE code-signing signature, which a rebuilt jar cannot reproduce. If the provider is registered (with `Security.addProvider` or in `java.security`) on an Oracle JDK, asking it for a `Cipher`, `KeyAgreement`, `KeyGenerator`, `Mac` or `SecretKeyFactory` fails with an exception whose message is `JCE cannot authenticate the provider BC`, and a call that names no provider silently uses another provider, or fails if none has the algorithm. OpenJDK builds accept the unsigned provider. To keep using it, run on an OpenJDK build, or call Bouncy Castle's lightweight API (`org.bouncycastle.crypto`) directly instead of going through the JCE provider. A directoryName name constraint now matches a certificate subject only from the subject's first RDN, and a serialNumber attribute in it only by equality, as RFC 5280 requires; Bouncy Castle 1.80.2 let the constraint's RDNs start further into the subject and matched a serialNumber by prefix. A chain that relies on that looser match, such as a GSMA SGP.22 eUICC chain whose EUM certificate permits a serialNumber prefix, now fails validation with `Subtree check for certificate subject failed`. To validate such chains, set the system or `java.security` property `org.bouncycastle.x509.sgp22_name_constraints` to `true`, as upstream requires since its fix: directoryName constraints then match each constraint RDN anywhere in the subject and a serialNumber by prefix. That reopens the directoryName part of CVE-2026-8763 for every path the JVM validates while the property is set."
+tests:
+  commit: 41bcfe6cbfec91cf3001332f12e4a2a3b89a17d2
+  command: "bc-1.80.sh: the tag's Gradle 8.8 wrapper on JDK 21 (Zulu 21), :prov :util :pkix :tls jar and sourcesJar with the tag's release levels (8; prov's multi-release copies at 9, 11, 15 and 21) and bnd 7.0.0 manifests, as Central's 1.80.2 jars were made (Created-By 21.0.10); the suite is the tag's Gradle test task (every AllTest* class, a fork per class) of core, prov, util, pkix and tls, plus X509LDAPCertStoreTest (a JUnit class in no AllTests), with bc-test-data at r1rv80"
+  runtime: Zulu 21 (openjdk 21) for Gradle 8.8, the compiles and the tests
+  report: bcprov-jdk18on-1.80.2.1-backpatch-00001-tests.zip
+  report_sha256: 4b0e6ef51ab8aaa0d0c7d3d8930339106c2601885422b43e066828efcd8ba53f
+  result: pass
+  note: "2085 tests at the patch commit, 0 of them skipped by the suite, 0 failed, 0 errors. 1 of 1 of CVE-2026-8763's tests fail without the fix and pass with it (SimpleTestTest#testJCE). Built with the tag's own Gradle build on JDK 21, as Central's 1.80.2 jars were; the suite is the tag's Gradle test task (every AllTest* class) of core, prov, util, pkix and tls. The baseline is upstream's commit c4cfefef37 on 1.80.X, one code commit after the tag r1rv80v2: Central's 1.80.2 sources jars match that commit, not the tag."
