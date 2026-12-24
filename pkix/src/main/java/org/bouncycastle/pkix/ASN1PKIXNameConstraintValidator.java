@@ -24,6 +24,7 @@ import org.bouncycastle.asn1.x509.NameConstraintValidatorException;
 import org.bouncycastle.asn1.x509.OtherName;
 import org.bouncycastle.util.Arrays;
 import org.bouncycastle.util.Integers;
+import org.bouncycastle.util.Properties;
 import org.bouncycastle.util.Strings;
 import org.bouncycastle.util.encoders.Hex;
 
@@ -331,22 +332,17 @@ class ASN1PKIXNameConstraintValidator
             return false;
         }
 
-        int start = 0;
-        RDN subtreeRdnStart = RDN.getInstance(subtree.getObjectAt(0));
-        for (int j = 0; j < dns.size(); j++)
+        if (Properties.isOverrideSet(Properties.X509_SGP22_NAME_CONSTRAINTS))
         {
-            start = j;
-            RDN dnsRdn = RDN.getInstance(dns.getObjectAt(j));
-            if (dnsRdn.equals(subtreeRdnStart))
-            {
-                break;
-            }
+            return withinDNSubtreeSGP22(dns, subtree);
         }
 
-        if (subtree.size() > dns.size() - start)
-        {
-            return false;
-        }
+        // RFC 5280 4.2.1.10 / 7.1: a directoryName constraint is satisfied only when the constraint's
+        // RDNSequence is an initial prefix of the subject's. Match from index 0 only - searching for
+        // the constraint's first RDN at an arbitrary offset let extra RDNs ahead of the permitted
+        // sequence still pass the permittedSubtrees check. The relaxed anywhere-match needed for
+        // GSMA SGP.22 stays behind Properties.X509_SGP22_NAME_CONSTRAINTS.
+        int start = 0;
 
         for (int j = 0; j < subtree.size(); j++)
         {
@@ -363,19 +359,13 @@ class ASN1PKIXNameConstraintValidator
                 //   NOTE: this is checking the attributes in the same order, which might be not necessary, if this is a problem also IETFUtils.rDNAreEqual mus tbe changed.
                 // use new RFC 5280 comparison, NOTE: this is now different from with RFC 3280, where only binary comparison is used
                 // obey RFC 5280 7.1
-                // special treatment of serialNumber for GSMA SGP.22 RSP specification
+                // NOTE: the GSMA SGP.22 serialNumber startsWith concession is gated behind
+                // Properties.X509_SGP22_NAME_CONSTRAINTS (see withinDNSubtreeSGP22); this path stays strict.
                 if (!subtreeRdn.getFirst().getType().equals(dnsRdn.getFirst().getType()))
                 {
                     return false;
                 }
-                if (subtreeRdn.size() == 1 && subtreeRdn.getFirst().getType().equals(RFC4519Style.serialNumber))
-                {
-                    if (!dnsRdn.getFirst().getValue().toString().startsWith(subtreeRdn.getFirst().getValue().toString()))
-                    {
-                        return false;
-                    }
-                }
-                else if (!IETFUtils.rDNAreEqual(subtreeRdn, dnsRdn))
+                if (!IETFUtils.rDNAreEqual(subtreeRdn, dnsRdn))
                 {
                     return false;
                 }
@@ -387,6 +377,61 @@ class ASN1PKIXNameConstraintValidator
         }
 
         return true;
+    }
+
+    /**
+     * Relaxed directoryName subtree matching for GSMA SGP.22 v2.5 (sections 4.5.2.1.0.2 and
+     * 4.5.2.1.0.3), enabled only when {@link Properties#X509_SGP22_NAME_CONSTRAINTS} is set. Each
+     * RDN of the permitted subtree must be matched by some RDN of the subject DN regardless of
+     * position; additional subject attributes are permitted, and a serialNumber RDN is matched with
+     * a startsWith comparison wherever it occurs. This deliberately departs from the contiguous
+     * prefix matching of RFC 5280 7.1 implemented by {@link #withinDNSubtree(ASN1Sequence, ASN1Sequence)}.
+     */
+    private static boolean withinDNSubtreeSGP22(ASN1Sequence dns, ASN1Sequence subtree)
+    {
+        for (int i = 0; i < subtree.size(); i++)
+        {
+            RDN subtreeRdn = RDN.getInstance(subtree.getObjectAt(i));
+
+            boolean matched = false;
+            for (int j = 0; j < dns.size(); j++)
+            {
+                RDN dnsRdn = RDN.getInstance(dns.getObjectAt(j));
+                if (rdnMatchesSGP22(subtreeRdn, dnsRdn))
+                {
+                    matched = true;
+                    break;
+                }
+            }
+
+            if (!matched)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static boolean rdnMatchesSGP22(RDN subtreeRdn, RDN dnsRdn)
+    {
+        if (subtreeRdn.size() != dnsRdn.size())
+        {
+            return false;
+        }
+
+        if (!subtreeRdn.getFirst().getType().equals(dnsRdn.getFirst().getType()))
+        {
+            return false;
+        }
+
+        // special treatment of serialNumber for GSMA SGP.22 RSP specification
+        if (subtreeRdn.size() == 1 && subtreeRdn.getFirst().getType().equals(RFC4519Style.serialNumber))
+        {
+            return dnsRdn.getFirst().getValue().toString().startsWith(subtreeRdn.getFirst().getValue().toString());
+        }
+
+        return IETFUtils.rDNAreEqual(subtreeRdn, dnsRdn);
     }
 
     private void checkPermittedDN(Set permitted, ASN1Sequence dns)
@@ -1016,15 +1061,17 @@ class ASN1PKIXNameConstraintValidator
 
     private boolean emailIsConstrained(String email, String constraint)
     {
-        String sub = email.substring(email.indexOf('@') + 1);
+        // RFC 1034 root-label trailing dot: strip it from the rfc822Name host and the constraint so a
+        // trailing dot cannot slip a leaf past an excluded/permitted host constraint.
+        String sub = stripTrailingDot(email.substring(email.indexOf('@') + 1));
         // a particular mailbox
         if (constraint.indexOf('@') != -1)
         {
-            if (email.equalsIgnoreCase(constraint))
+            if (stripTrailingDot(email).equalsIgnoreCase(stripTrailingDot(constraint)))
             {
                 return true;
             }
-            if (sub.equalsIgnoreCase(constraint.substring(1)))
+            if (sub.equalsIgnoreCase(stripTrailingDot(constraint.substring(1))))
             {
                 return true;
             }
@@ -1032,7 +1079,7 @@ class ASN1PKIXNameConstraintValidator
         // on particular host
         else if (!(constraint.charAt(0) == '.'))
         {
-            if (sub.equalsIgnoreCase(constraint))
+            if (sub.equalsIgnoreCase(stripTrailingDot(constraint)))
             {
                 return true;
             }
@@ -1043,6 +1090,17 @@ class ASN1PKIXNameConstraintValidator
             return true;
         }
         return false;
+    }
+
+    private static String stripTrailingDot(String s)
+    {
+        // length > 1 so a single bare "." (theoretically the empty-label
+        // root) is preserved rather than reduced to "".
+        if (s != null && s.length() > 1 && s.charAt(s.length() - 1) == '.')
+        {
+            return s.substring(0, s.length() - 1);
+        }
+        return s;
     }
 
     private boolean withinDomain(String testDomain, String domain)
@@ -1789,11 +1847,13 @@ class ASN1PKIXNameConstraintValidator
 
     private boolean isUriConstrained(String uri, String constraint)
     {
-        String host = extractHostFromURL(uri);
+        // Strip an RFC 1034 root-label trailing dot from the host so a URI host with one cannot
+        // slip past a constraint naming the same host without it.
+        String host = stripTrailingDot(extractHostFromURL(uri));
         // a host
         if (!constraint.startsWith("."))
         {
-            if (host.equalsIgnoreCase(constraint))
+            if (host.equalsIgnoreCase(stripTrailingDot(constraint)))
             {
                 return true;
             }
